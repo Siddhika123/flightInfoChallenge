@@ -3,6 +3,7 @@ import { initializeApp } from 'firebase/app';
 import {
   Auth,
   ConfirmationResult,
+  GithubAuthProvider,
   GoogleAuthProvider,
   RecaptchaVerifier,
   signInWithPhoneNumber,
@@ -17,7 +18,7 @@ import {
 import { firebaseConfig, isFirebaseConfigured } from './firebase.config';
 
 /**
- * Google, email/password and phone (SMS) sign-in via Firebase Authentication.
+ * Google, GitHub, email/password and phone (SMS) sign-in via Firebase Authentication.
  * `ready` resolves once Firebase has restored (or ruled out) an existing session,
  * so route guards never make a decision before the real auth state is known.
  */
@@ -51,6 +52,11 @@ export class AuthService {
   async signInWithGoogle(): Promise<void> {
     if (!this.auth) throw new Error('Firebase is not configured. See README.');
     await signInWithPopup(this.auth, new GoogleAuthProvider());
+  }
+
+  async signInWithGithub(): Promise<void> {
+    if (!this.auth) throw new Error('Firebase is not configured. See README.');
+    await signInWithPopup(this.auth, new GithubAuthProvider());
   }
 
   async signInWithEmail(email: string, password: string): Promise<void> {

@@ -15,6 +15,8 @@ const MESSAGES: Record<string, string> = {
   'auth/cancelled-popup-request': 'Sign-in was cancelled.',
   'auth/popup-blocked': 'Your browser blocked the sign-in popup. Allow popups and try again.',
   'auth/unauthorized-domain': 'This domain is not authorized in Firebase Auth settings.',
+  'auth/account-exists-with-different-credential':
+    'An account already exists with this email using a different sign-in method. Use that method instead.',
   'auth/invalid-phone-number': 'Enter the number in international format, e.g. +15125550123.',
   'auth/invalid-verification-code': 'That code is incorrect.',
   'auth/code-expired': 'That code has expired. Request a new one.',
@@ -96,6 +98,10 @@ export class Login {
   protected toggleMode(): void {
     this.registering.update((v) => !v);
     this.error.set(null);
+  }
+
+  protected signInWithGithub(): Promise<void> {
+    return this.run(() => this.auth.signInWithGithub());
   }
 
   protected signInWithGoogle(): Promise<void> {
