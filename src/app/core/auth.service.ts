@@ -3,6 +3,8 @@ import { initializeApp } from 'firebase/app';
 import {
   Auth,
   GoogleAuthProvider,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
   User,
   getAuth,
   onAuthStateChanged,
@@ -12,7 +14,7 @@ import {
 import { firebaseConfig, isFirebaseConfigured } from './firebase.config';
 
 /**
- * Google sign-in via Firebase Authentication.
+ * Google and email/password sign-in via Firebase Authentication.
  * `ready` resolves once Firebase has restored (or ruled out) an existing session,
  * so route guards never make a decision before the real auth state is known.
  */
@@ -41,6 +43,16 @@ export class AuthService {
   async signInWithGoogle(): Promise<void> {
     if (!this.auth) throw new Error('Firebase is not configured. See README.');
     await signInWithPopup(this.auth, new GoogleAuthProvider());
+  }
+
+  async signInWithEmail(email: string, password: string): Promise<void> {
+    if (!this.auth) throw new Error('Firebase is not configured. See README.');
+    await signInWithEmailAndPassword(this.auth, email.trim(), password);
+  }
+
+  async registerWithEmail(email: string, password: string): Promise<void> {
+    if (!this.auth) throw new Error('Firebase is not configured. See README.');
+    await createUserWithEmailAndPassword(this.auth, email.trim(), password);
   }
 
   async logout(): Promise<void> {

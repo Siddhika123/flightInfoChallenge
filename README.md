@@ -6,15 +6,20 @@ Angular app (standalone components, signals, reactive forms) deployed on Firebas
 2. **Enter flight details** – airline, flight number, arrival date/time, guests, optional comments.
 3. **Submit** – POSTs to the challenge endpoint with the required `token` and `candidate` headers, then shows a clear success or failure message.
 
-## Authentication (Google via Firebase Auth)
+## Authentication (Google + email/password via Firebase Auth)
 
-Users sign in with **Google**. `authGuard` waits for Firebase to restore the session and redirects anonymous users to `/login`, so the form is unreachable without a successful sign-in. Any Google account can sign in, so no shared credentials are needed.
+Users sign in with **Google** or **email + password** (with a "Create one" option). `authGuard` waits for Firebase to restore the session and redirects anonymous users to `/login`, so the form is unreachable without a successful sign-in. Any Google account can sign in. For the email/password path, create a reviewer account (see below) and share its credentials.
 
 ### One-time Firebase setup
 1. [Firebase console](https://console.firebase.google.com) → create/select a project.
-2. **Build → Authentication → Get started → Sign-in method → Google → Enable**.
+2. **Build → Authentication → Get started → Sign-in method**: enable **Google** and **Email/Password**.
+   Then **Users → Add user** to create the reviewer account and list it under *Demo credentials* below.
 3. **Project settings → Your apps → Add web app**, then copy the config into `src/app/core/firebase.config.ts`.
 4. **Authentication → Settings → Authorized domains**: `localhost` and `<project-id>.web.app` are there by default; add any custom domain.
+
+## Demo credentials
+
+_Add the reviewer email/password here after creating the user in Firebase._
 
 ## Run locally
 

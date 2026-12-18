@@ -1,6 +1,6 @@
 <main class="card">
-  <h1>Sign in</h1>
-  <p class="sub">Sign in with Google to submit your flight details.</p>
+  <h1>{{ registering() ? 'Create account' : 'Sign in' }}</h1>
+  <p class="sub">Sign in to submit your flight details.</p>
 
   @if (!configured) {
     <p class="banner error" role="alert">
@@ -8,11 +8,41 @@
     </p>
   }
 
-  @if (error()) {
-    <p class="banner error" role="alert">{{ error() }}</p>
-  }
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <label for="email">Email</label>
+    <input id="email" type="email" formControlName="email" autocomplete="username" />
+    @if (form.controls.email.touched && form.controls.email.invalid) {
+      <p class="field-error">Enter a valid email address.</p>
+    }
 
-  <button type="button" class="google" (click)="signInWithGoogle()" [disabled]="busy() || !configured">
-    {{ busy() ? 'Signing in…' : 'Sign in with Google' }}
+    <label for="password">Password</label>
+    <input
+      id="password"
+      type="password"
+      formControlName="password"
+      [attr.autocomplete]="registering() ? 'new-password' : 'current-password'"
+    />
+    @if (form.controls.password.touched && form.controls.password.invalid) {
+      <p class="field-error">Password must be at least 6 characters.</p>
+    }
+
+    @if (error()) {
+      <p class="banner error" role="alert">{{ error() }}</p>
+    }
+
+    <button type="submit" class="full" [disabled]="busy() || !configured">
+      {{ busy() ? 'Please wait…' : registering() ? 'Create account' : 'Sign in' }}
+    </button>
+  </form>
+
+  <p class="switch">
+    {{ registering() ? 'Already have an account?' : 'No account yet?' }}
+    <a href="#" (click)="$event.preventDefault(); toggleMode()">{{ registering() ? 'Sign in' : 'Create one' }}</a>
+  </p>
+
+  <div class="divider"><span>or</span></div>
+
+  <button type="button" class="secondary full" (click)="signInWithGoogle()" [disabled]="busy() || !configured">
+    Continue with Google
   </button>
 </main>
