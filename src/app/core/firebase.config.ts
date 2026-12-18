@@ -1,13 +1,13 @@
 /**
- * Firebase web app config. Get these values from:
- * Firebase console → Project settings → General → Your apps → Web app → SDK setup and configuration.
- * They are public identifiers (not secrets); access is controlled by Auth settings, not by hiding them.
+ * Firebase web app config (project: flight-info-challenge-c3b96).
+ * These are public identifiers, not secrets: access is controlled by Firebase Auth
+ * settings and authorized domains, not by hiding these values.
  */
 export const firebaseConfig = {
-  apiKey: 'YOUR_API_KEY',
-  authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
-  projectId: 'YOUR_PROJECT_ID',
-  appId: 'YOUR_APP_ID',
+  apiKey: 'AIzaSyBMAWEIjIKOdJMZ_OtaEGIkLSitKxS-RVk',
+  authDomain: 'flight-info-challenge-c3b96.firebaseapp.com',
+  projectId: 'flight-info-challenge-c3b96',
+  appId: '1:698356854659:web:527954a3847acee66410b6',
 };
 
-export const isFirebaseConfigured = !Object.values(firebaseConfig).some((v) => v.startsWith('YOUR_') || v.includes('YOUR_'));
+export const isFirebaseConfigured = !Object.values(firebaseConfig).some((v) => v.includes('YOUR_'));

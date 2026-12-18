@@ -36,7 +36,7 @@ npm run build      # output: dist/flight-info-challenge/browser
 ```bash
 npm install -g firebase-tools
 firebase login
-firebase use --add        # pick or create your Firebase project
+firebase use default       # already set in .firebaserc
 npm run build
 firebase deploy --only hosting
 ```
