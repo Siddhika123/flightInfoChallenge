@@ -1,0 +1,76 @@
+<main class="card wide">
+  <header class="top">
+    <h1>Flight details</h1>
+    <div class="who">
+      <span>{{ user() }}</span>
+      <button type="button" class="secondary" (click)="signOut()">Sign out</button>
+    </div>
+  </header>
+
+  @if (status() === 'success') {
+    <section class="banner success" role="status" aria-live="polite">
+      <h2>You're all set ✓</h2>
+      <p>Your flight details were submitted successfully. There's nothing more to do.</p>
+      @if (submitted(); as s) {
+        <dl>
+          <dt>Airline</dt><dd>{{ s.airline }}</dd>
+          <dt>Flight</dt><dd>{{ s.flightNumber }}</dd>
+          <dt>Arrival</dt><dd>{{ s.arrivalDate }} at {{ s.arrivalTime }}</dd>
+          <dt>Guests</dt><dd>{{ s.numOfGuests }}</dd>
+          @if (s.comments) {
+            <dt>Comments</dt><dd>{{ s.comments }}</dd>
+          }
+        </dl>
+      }
+    </section>
+    <button type="button" class="secondary again" (click)="reset()">Submit another flight</button>
+  } @else {
+    <p class="sub">Tell us when you're arriving.</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="row">
+        <div>
+          <label for="airline">Airline</label>
+          <input id="airline" formControlName="airline" placeholder="e.g. Delta" />
+          @if (invalid('airline')) { <p class="field-error">Airline is required.</p> }
+        </div>
+        <div>
+          <label for="flightNumber">Flight number</label>
+          <input id="flightNumber" formControlName="flightNumber" placeholder="e.g. DL123" />
+          @if (invalid('flightNumber')) { <p class="field-error">Enter a valid flight number.</p> }
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="arrivalDate">Arrival date</label>
+          <input id="arrivalDate" type="date" formControlName="arrivalDate" />
+          @if (invalid('arrivalDate')) { <p class="field-error">Arrival date is required.</p> }
+        </div>
+        <div>
+          <label for="arrivalTime">Arrival time</label>
+          <input id="arrivalTime" type="time" formControlName="arrivalTime" />
+          @if (invalid('arrivalTime')) { <p class="field-error">Arrival time is required.</p> }
+        </div>
+      </div>
+
+      <label for="numOfGuests">Number of guests</label>
+      <input id="numOfGuests" type="number" min="1" max="20" step="1" formControlName="numOfGuests" />
+      @if (invalid('numOfGuests')) { <p class="field-error">Enter a whole number from 1 to 20.</p> }
+
+      <label for="comments">Comments <span class="opt">(optional)</span></label>
+      <textarea id="comments" rows="3" formControlName="comments"></textarea>
+      @if (invalid('comments')) { <p class="field-error">Comments must be 500 characters or fewer.</p> }
+
+      @if (status() === 'error') {
+        <p class="banner error" role="alert">
+          <strong>Submission failed.</strong> {{ errorMessage() }}
+        </p>
+      }
+
+      <button type="submit" [disabled]="status() === 'submitting'">
+        {{ status() === 'submitting' ? 'Submitting…' : status() === 'error' ? 'Try again' : 'Submit' }}
+      </button>
+    </form>
+  }
+</main>
