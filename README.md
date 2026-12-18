@@ -2,15 +2,19 @@
 
 Angular app (standalone components, signals, reactive forms) deployed on Firebase Hosting.
 
-1. **Sign in** – the flight form is blocked by a route guard until you authenticate.
+1. **Sign in with Google** – the flight form is blocked by a route guard until you authenticate.
 2. **Enter flight details** – airline, flight number, arrival date/time, guests, optional comments.
 3. **Submit** – POSTs to the challenge endpoint with the required `token` and `candidate` headers, then shows a clear success or failure message.
 
-## Demo credentials
+## Authentication (Google via Firebase Auth)
 
-| Email | Password |
-|-------|----------|
-| `demo@flightinfo.dev` | `Flight2026!` |
+Users sign in with **Google**. `authGuard` waits for Firebase to restore the session and redirects anonymous users to `/login`, so the form is unreachable without a successful sign-in. Any Google account can sign in, so no shared credentials are needed.
+
+### One-time Firebase setup
+1. [Firebase console](https://console.firebase.google.com) → create/select a project.
+2. **Build → Authentication → Get started → Sign-in method → Google → Enable**.
+3. **Project settings → Your apps → Add web app**, then copy the config into `src/app/core/firebase.config.ts`.
+4. **Authentication → Settings → Authorized domains**: `localhost` and `<project-id>.web.app` are there by default; add any custom domain.
 
 ## Run locally
 
@@ -45,15 +49,11 @@ firebase deploy --only hosting
 Body (`FlightInfoPayload`): `airline`, `arrivalDate` (`YYYY-MM-DD`), `arrivalTime` (`HH:mm`), `flightNumber`, `numOfGuests` (number), `comments?` (omitted when empty).
 The constants live in `src/app/core/flight-api.service.ts`.
 
-## Authentication notes
-
-Auth is a client-side username/password gate (`src/app/core/auth.service.ts`): the password is compared as a salted SHA-256 digest, the session is kept in `sessionStorage`, and `authGuard` redirects unauthenticated users to `/login`. That is enough to gate the UI for this exercise, but it is not a security boundary: a production app should verify credentials server-side (e.g. Firebase Authentication) and swap the implementation behind `AuthService`.
-
 ## Structure
 
 ```
 src/app/
-  core/        auth.service, auth.guard, flight-api.service (+ specs)
+  core/        auth.service (Firebase), firebase.config, auth.guard, flight-api.service (+ specs)
   login/       sign-in page
   flight-form/ flight details form + success/failure UI
 ```

@@ -18,7 +18,7 @@ export class FlightForm {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  protected readonly user = this.auth.user;
+  protected readonly user = this.auth.email;
   protected readonly status = signal<Status>('idle');
   protected readonly errorMessage = signal('');
   protected readonly submitted = signal<FlightInfoPayload | null>(null);
@@ -77,7 +77,7 @@ export class FlightForm {
   }
 
   protected async signOut(): Promise<void> {
-    this.auth.logout();
+    await this.auth.logout();
     await this.router.navigateByUrl('/login');
   }
 }

@@ -1,41 +1,36 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
 export class Login {
-  private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
+  protected readonly configured = this.auth.configured;
   protected readonly error = signal<string | null>(null);
   protected readonly busy = signal(false);
 
-  protected readonly form = this.fb.nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required]],
-  });
-
-  protected async submit(): Promise<void> {
+  protected async signInWithGoogle(): Promise<void> {
     this.error.set(null);
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
     this.busy.set(true);
     try {
-      const { email, password } = this.form.getRawValue();
-      const ok = await this.auth.login(email, password);
-      if (ok) {
-        await this.router.navigateByUrl('/flight');
+      await this.auth.signInWithGoogle();
+      await this.router.navigateByUrl('/flight');
+    } catch (e) {
+      const code = (e as { code?: string }).code;
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        this.error.set('Sign-in was cancelled.');
+      } else if (code === 'auth/popup-blocked') {
+        this.error.set('Your browser blocked the sign-in popup. Allow popups and try again.');
+      } else if (code === 'auth/unauthorized-domain') {
+        this.error.set('This domain is not authorized in Firebase Auth settings.');
       } else {
-        this.error.set('Invalid email or password.');
+        this.error.set('Sign-in failed. Please try again.');
       }
     } finally {
       this.busy.set(false);
