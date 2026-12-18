@@ -8,16 +8,10 @@
     </p>
   }
 
-  <div class="tabs" role="tablist">
-    <button type="button" role="tab" [class.active]="method() === 'email'" (click)="setMethod('email')">Email</button>
-    <button type="button" role="tab" [class.active]="method() === 'phone'" (click)="setMethod('phone')">Phone</button>
-  </div>
-
   @if (error()) {
     <p class="banner error" role="alert">{{ error() }}</p>
   }
 
-  @if (method() === 'email') {
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <label for="email">Email</label>
     <input id="email" type="email" formControlName="email" autocomplete="username" />
@@ -45,28 +39,6 @@
     {{ registering() ? 'Already have an account?' : 'No account yet?' }}
     <a href="#" (click)="$event.preventDefault(); toggleMode()">{{ registering() ? 'Sign in' : 'Create one' }}</a>
   </p>
-  }
-
-  <form [formGroup]="phoneForm" (ngSubmit)="submitPhone()" novalidate [hidden]="method() !== 'phone'">
-    <label for="phone">Phone number</label>
-    <input id="phone" type="tel" formControlName="phone" placeholder="+15125550123" autocomplete="tel" [readonly]="codeSent()" />
-    @if (phoneForm.controls.phone.touched && phoneForm.controls.phone.invalid) {
-      <p class="field-error">Use international format, e.g. +15125550123.</p>
-    }
-
-    @if (codeSent()) {
-      <label for="code">6-digit code</label>
-      <input id="code" inputmode="numeric" maxlength="6" formControlName="code" autocomplete="one-time-code" />
-    }
-
-    <button type="submit" class="full" [disabled]="busy() || !configured">
-      {{ busy() ? 'Please wait…' : codeSent() ? 'Verify code' : 'Send code' }}
-    </button>
-    @if (codeSent()) {
-      <p class="switch"><a href="#" (click)="$event.preventDefault(); resetPhone()">Use a different number</a></p>
-    }
-    <div #recaptcha></div>
-  </form>
 
   <div class="divider"><span>or</span></div>
 

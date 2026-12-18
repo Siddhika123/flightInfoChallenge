@@ -42,27 +42,6 @@ code {
   font-size: 0.85em;
 }
 
-.tabs {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 1rem;
-
-  button {
-    flex: 1;
-    margin: 0;
-    padding: 0.5rem;
-    color: var(--muted);
-    background: transparent;
-    border: 1px solid var(--border);
-
-    &.active {
-      color: #fff;
-      background: var(--primary);
-      border-color: var(--primary);
-    }
-  }
-}
-
 .gh {
   margin-top: 0.75rem;
 }
