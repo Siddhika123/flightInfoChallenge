@@ -1,59 +1,59 @@
-# FlightInfoChallenge
+# Flight Info Challenge
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
+Angular app (standalone components, signals, reactive forms) deployed on Firebase Hosting.
 
-## Development server
+1. **Sign in** – the flight form is blocked by a route guard until you authenticate.
+2. **Enter flight details** – airline, flight number, arrival date/time, guests, optional comments.
+3. **Submit** – POSTs to the challenge endpoint with the required `token` and `candidate` headers, then shows a clear success or failure message.
 
-To start a local development server, run:
+## Demo credentials
 
-```bash
-ng serve
-```
+| Email | Password |
+|-------|----------|
+| `demo@flightinfo.dev` | `Flight2026!` |
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Run locally
 
 ```bash
-ng generate component component-name
+npm install
+npm start          # http://localhost:4200
+npm test           # unit tests
+npm run build      # output: dist/flight-info-challenge/browser
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Deploy to Firebase Hosting
 
 ```bash
-ng generate --help
+npm install -g firebase-tools
+firebase login
+firebase use --add        # pick or create your Firebase project
+npm run build
+firebase deploy --only hosting
 ```
 
-## Building
+`firebase.json` already serves `dist/flight-info-challenge/browser` and rewrites all routes to `index.html` (SPA).
 
-To build the project run:
+## Request details
 
-```bash
-ng build
+`POST https://us-central1-crm-sdk.cloudfunctions.net/flightInfoChallenge`
+
+| Header | Value |
+|--------|-------|
+| `token` | value from the challenge brief |
+| `candidate` | `Siddhika` |
+
+Body (`FlightInfoPayload`): `airline`, `arrivalDate` (`YYYY-MM-DD`), `arrivalTime` (`HH:mm`), `flightNumber`, `numOfGuests` (number), `comments?` (omitted when empty).
+The constants live in `src/app/core/flight-api.service.ts`.
+
+## Authentication notes
+
+Auth is a client-side username/password gate (`src/app/core/auth.service.ts`): the password is compared as a salted SHA-256 digest, the session is kept in `sessionStorage`, and `authGuard` redirects unauthenticated users to `/login`. That is enough to gate the UI for this exercise, but it is not a security boundary: a production app should verify credentials server-side (e.g. Firebase Authentication) and swap the implementation behind `AuthService`.
+
+## Structure
+
 ```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
+src/app/
+  core/        auth.service, auth.guard, flight-api.service (+ specs)
+  login/       sign-in page
+  flight-form/ flight details form + success/failure UI
 ```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
